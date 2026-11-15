@@ -16,6 +16,8 @@ export interface LeadValues {
   name: string
   email: string
   organisation: string
+  companySize?: string
+  topic?: string
   role: string
   plan: string
   productions: string
@@ -32,6 +34,8 @@ export function leadPayload(v: LeadValues, context: { pageUri: string; pageName:
       ['lastname', rest.join(' ')],
       ['email', v.email.trim()],
       ['company', v.organisation.trim()],
+      ['company_size', v.companySize ?? ''],
+      ['contact_topic', v.topic ?? ''],
       ['jobtitle', v.role],
       ['productions_per_year', v.productions],
       ['plan_of_interest', v.plan],
@@ -53,3 +57,6 @@ export function leadPayload(v: LeadValues, context: { pageUri: string; pageName:
     },
   }
 }
+
+export const COMPANY_SIZES = ['1–10 people', '11–50 people', '51–200 people', '201–1,000 people', '1,000+ people']
+export const CONTACT_TOPICS = ['Product question', 'Pilot programme', 'Pricing', 'Partnership or integration', 'Technical or security question', 'Press or media', 'Other']

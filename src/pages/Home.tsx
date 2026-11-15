@@ -2,7 +2,7 @@ import { AlertTriangle, ArrowRight, Check, CheckCircle2, ExternalLink, FileStack
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect } from 'react'
 import { useCountUp, useCycle } from '../lib/motion'
-import { AiSection, FaqSection, PricingSection, RoadmapSection, SafeguardsSection, TeamSection, TechnologySection } from './HomeSections'
+import { AiSection, ContactSection, FaqSection, PricingSection, RoadmapSection, SafeguardsSection, TeamSection, TechnologySection } from './HomeSections'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 import { ButtonLink } from '../components/ui/Button'
 import { Container, Section, SectionHeader } from '../components/ui/Section'
@@ -12,6 +12,7 @@ import { ChangeDetectionPreview } from '../components/marketing/ChangeDetectionP
 import { DashboardPreview } from '../components/marketing/DashboardPreview'
 import { CtaBand, FeatureCard, ProcessSteps } from '../components/marketing/Blocks'
 import { roles } from '../data/roles'
+import { ProgressCard } from './Trust'
 import { PurposeTop, PurposeBottom } from '../purpose/Purpose'
 import { startMotion } from '../purpose/motion'
 import '../purpose/purpose.css'
@@ -133,8 +134,11 @@ function CompareSection() {
 function EarlyAccessSection() {
   return (
     <Section id="early-access" className="border-t hairline bg-ink-900/30">
-      <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
-        <SectionHeader eyebrow="Early access" title="Bring Stagewoven into your next production." intro="Early-access companies get guided setup on one production — using a draft of your own script if you like — and a direct say in what we build next." />
+      <div className="grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-start">
+        <div>
+          <SectionHeader eyebrow="Early access" title="Bring Stagewoven into your next production." intro="Early-access companies get guided setup on one production — using a draft of your own script if you like — and a direct say in what we build next." />
+          <div className="mt-8"><ProgressCard /></div>
+        </div>
         <div className="reveal panel p-6">
           <p className="eyebrow">What happens next</p>
           <ol className="mt-4 space-y-3 text-sm text-ivory-300">
@@ -351,6 +355,7 @@ export default function Home() {
       <TeamSection />
       <FaqSection />
       <EarlyAccessSection />
+      <ContactSection />
       <CtaBand />
     </>
   )

@@ -19,7 +19,7 @@ No API keys or backend are required. The demo runs entirely on local mock data a
 
 `npm run build` produces a static site in `dist/`. `public/_redirects` + `public/_headers` (Netlify / Cloudflare Pages) and `vercel.json` (Vercel) set the SPA fallback, security headers and long-lived caching for hashed assets. Every route except the home page is lazy-loaded.
 
-Optional: copy `.env.example` to `.env.local` and set the `VITE_HUBSPOT_*` variables so contact and early-access requests reach HubSpot. Without them the form saves messages in the visitor's browser and offers a pre-filled email.
+Optional: copy `.env.example` to `.env.local` and set the `VITE_HUBSPOT_*` variables so contact and early-access requests reach HubSpot (field mapping in `docs/crm-plan.md`; the proposed AWS architecture is in `docs/architecture.md`). Without them the form saves messages in the visitor's browser and offers a pre-filled email.
 
 ## What's new in this version
 

@@ -5,7 +5,7 @@ import { ButtonLink } from '../components/ui/Button'
 import { cn } from '../lib/cn'
 import { FOUNDERS, company, type Person } from '../data/site'
 import { pricingTiers } from '../data/pricing'
-import { PIPELINE, SAFEGUARDS } from './Trust'
+import { ACROSS, PIPELINE, SAFEGUARDS } from './Trust'
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as React.CSSProperties
 
@@ -84,6 +84,14 @@ export function TechnologySection() {
           </li>
         ))}
       </ol>
+      <div className="reveal mt-6 rounded-xl border hairline bg-ink-900/60 p-5">
+        <p className="font-mono text-[0.68rem] tracking-wider text-brass-400 uppercase">Across every stage</p>
+        <ul className="mt-2 grid gap-2 text-sm text-ivory-300 md:grid-cols-3">
+          {ACROSS.map(([svc, role]) => (
+            <li key={svc}><span className="text-ivory-50">{svc}</span> {role}</li>
+          ))}
+        </ul>
+      </div>
       <p className="mt-6 text-sm text-ivory-500">These services are proposed, not deployed. The demo runs in your browser on sample data. <Link to="/technology" className="text-brass-300 underline">The full architecture</Link></p>
     </Section>
   )
@@ -208,6 +216,23 @@ export function FaqSection() {
               <p className="mt-3 text-sm leading-relaxed text-ivory-400">{a}</p>
             </details>
           ))}
+        </div>
+      </div>
+    </Section>
+  )
+}
+
+export function ContactSection() {
+  return (
+    <Section id="contact" className="border-t hairline">
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+        <SectionHeader eyebrow="Contact" title="Talk to the Stagewoven team." intro="Questions about the product, the pilot programme, pricing, integrations or how scripts are kept private. Messages go directly to the founders." />
+        <div className="reveal panel space-y-4 p-6">
+          <a href={`mailto:${company.email}`} className="inline-flex items-center gap-2 font-serif text-2xl text-ivory-50 hover:text-brass-300"><Mail className="h-5 w-5" aria-hidden="true" /> {company.email}</a>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink to="/contact">Send a message <ArrowRight className="h-4 w-4" /></ButtonLink>
+            <ButtonLink to="/contact?type=demo" variant="secondary">Request a demo</ButtonLink>
+          </div>
         </div>
       </div>
     </Section>

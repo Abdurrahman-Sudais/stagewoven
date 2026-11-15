@@ -4,7 +4,8 @@ import { CalendarClock, CheckCircle2, Loader2, Mail, MessageSquare } from 'lucid
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 import { cn } from '../lib/cn'
 import { FOUNDERS, company } from '../data/site'
-import { hubspotConfig, leadPayload } from '../lib/lead'
+import { COMPANY_SIZES, CONTACT_TOPICS, hubspotConfig, leadPayload } from '../lib/lead'
+import { ProgressCard } from './Trust'
 import { pricingTiers } from '../data/pricing'
 import { Button } from '../components/ui/Button'
 import { Field } from '../components/ui/Field'
@@ -12,7 +13,7 @@ import { PageHero, Section } from '../components/ui/Section'
 import { ErrorNotice } from '../components/ui/States'
 
 type FormType = 'general' | 'demo'
-type Values = Record<'name' | 'email' | 'organisation' | 'role' | 'plan' | 'productions' | 'message', string>
+type Values = Record<'name' | 'email' | 'organisation' | 'companySize' | 'topic' | 'role' | 'plan' | 'productions' | 'message', string>
 type Errors = Partial<Record<keyof Values, string>>
 
 const roles = ['Stage manager', 'Show caller / DSM', 'Lighting designer', 'Sound designer', 'Production manager / coordinator', 'Producer / company director', 'Other']
@@ -25,8 +26,10 @@ function validate(type: FormType, v: Values): Errors {
   else if (!EMAIL_RE.test(v.email.trim())) e.email = 'That email address does not look complete.'
   if (type === 'demo') {
     if (!v.organisation.trim()) e.organisation = 'Please tell us your company or production.'
+    if (!v.companySize) e.companySize = 'Please choose your company size.'
     if (!v.role) e.role = 'Please choose the role closest to yours.'
   }
+  if (type === 'general' && !CONTACT_TOPICS.includes(v.topic)) e.topic = 'Please choose a topic.'
   if (type === 'general' && v.message.trim().length < 20) e.message = 'Please write at least 20 characters so we can help.'
   if (v.message.length > 2000) e.message = 'Please keep your message under 2,000 characters.'
   return e
@@ -38,7 +41,7 @@ export default function Contact() {
   const [params, setParams] = useSearchParams()
   const type: FormType = params.get('type') === 'demo' ? 'demo' : 'general'
   const planParam = params.get('plan') ?? ''
-  const [values, setValues] = useState<Values>({ name: '', email: '', organisation: '', role: '', plan: planParam, productions: '', message: '' })
+  const [values, setValues] = useState<Values>({ name: '', email: '', organisation: '', companySize: '', topic: '', role: '', plan: planParam, productions: '', message: '' })
   const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [consent, setConsent] = useState(false)
@@ -47,7 +50,7 @@ export default function Contact() {
   const [honeypot, setHoneypot] = useState('')
   const [sentVia, setSentVia] = useState<'hubspot' | 'local'>('local')
   const hubspot = hubspotConfig()
-  const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`Stagewoven ${type === 'demo' ? 'demo request' : 'enquiry'}${values.organisation ? ` — ${values.organisation}` : ''}`)}&body=${encodeURIComponent(`${values.message}\n\nName: ${values.name}\nOrganisation: ${values.organisation}\nRole: ${values.role}\nProductions per year: ${values.productions}\nPlan: ${values.plan}`)}`
+  const mailto = `mailto:${company.email}?subject=${encodeURIComponent(`Stagewoven ${type === 'demo' ? 'demo request' : 'enquiry'}${values.organisation ? ` — ${values.organisation}` : ''}`)}&body=${encodeURIComponent(`${values.message}\n\nName: ${values.name}\nTopic: ${values.topic}\nOrganisation: ${values.organisation}\nCompany size: ${values.companySize}\nRole: ${values.role}\nProductions per year: ${values.productions}\nPlan: ${values.plan}`)}`
 
   useDocumentMeta(type === 'demo' ? 'Request a demo' : 'Contact', 'Contact Stagewoven or request a guided demo of the production cue planning workspace.', '/contact')
 
@@ -164,7 +167,7 @@ export default function Contact() {
                   variant="secondary"
                   className="mt-8"
                   onClick={() => {
-                    setValues({ name: '', email: '', organisation: '', role: '', plan: '', productions: '', message: '' })
+                    setValues({ name: '', email: '', organisation: '', companySize: '', topic: '', role: '', plan: '', productions: '', message: '' })
                     setStatus('idle')
                   }}
                 >
@@ -184,10 +187,33 @@ export default function Contact() {
                     <input {...inputProps('email')} type="email" autoComplete="email" placeholder="ama@northlight.example" />
                   </Field>
                 </div>
+                {type === 'general' && (
+                  <div className="grid animate-fade-in gap-5 sm:grid-cols-2">
+                    <Field id="f-topic" label="Topic" required error={errors.topic}>
+                      <select {...inputProps('topic')}>
+                        <option value="">Choose a topic</option>
+                        {CONTACT_TOPICS.map((t) => (
+                          <option key={t}>{t}</option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field id="f-organisation" label="Company or production" hint="Optional">
+                      <input {...inputProps('organisation')} autoComplete="organization" placeholder="Northlight Theatre Company" />
+                    </Field>
+                  </div>
+                )}
                 {type === 'demo' && (
                   <div className="grid animate-fade-in gap-5 sm:grid-cols-2">
                     <Field id="f-organisation" label="Company or production" required error={errors.organisation}>
                       <input {...inputProps('organisation')} autoComplete="organization" placeholder="Northlight Theatre Company" />
+                    </Field>
+                    <Field id="f-companySize" label="Company size" required error={errors.companySize}>
+                      <select {...inputProps('companySize')}>
+                        <option value="">Choose a size</option>
+                        {COMPANY_SIZES.map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>
                     </Field>
                     <Field id="f-role" label="Your role" required error={errors.role}>
                       <select {...inputProps('role')}>
@@ -277,6 +303,7 @@ export default function Contact() {
                 ))}
               </ul>
             </div>
+            <ProgressCard />
             <div className="rounded-xl border hairline bg-ink-900/60 p-6 text-sm leading-relaxed text-ivory-400">
               <p className="font-medium text-ivory-100">In tech week?</p>
               <p className="mt-2">We know the timing. Tell us your first preview date and we will work around your calls, not the other way round.</p>

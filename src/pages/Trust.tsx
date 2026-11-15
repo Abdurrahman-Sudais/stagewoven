@@ -15,6 +15,41 @@ export const PIPELINE = [
   { step: '05', title: 'Review & export', services: 'Amazon Cognito · Amazon SES', body: 'Reviews are routed by department and signed off by the stage manager; clean, department-specific cue sheets export for the desk and the touring file.' },
 ]
 
+/** Services that span every stage. */
+export const ACROSS: [string, string][] = [
+  ['AWS Lambda', 'runs parsing, comparison and routing.'],
+  ['Amazon CloudWatch', 'monitors imports, comparisons and sync.'],
+  ['AWS KMS', 'keeps each company’s unreleased scripts encrypted.'],
+]
+
+/** Company progress. The last item is what comes next. */
+export const PROGRESS: [string, string, boolean?][] = [
+  ['Company founded', '2026, by Nneka Abdulrahman and Yusuf Abdulhamid.'],
+  ['Cue model defined', 'Cues anchored to script lines, deterministic draft comparison, people approve every change.'],
+  ['Interactive demo', 'Cue sheets, revision flags, department reviews, roles and audit log on sample productions.'],
+  ['AWS reference architecture', 'Script import, live sync, revision comparison and suggestion layers designed.'],
+  ['First pilots', 'One production per pilot, using a draft of your own script.', true],
+]
+
+export function ProgressCard() {
+  return (
+    <div className="reveal rounded-xl border hairline bg-ink-900/60 p-6">
+      <p className="eyebrow">Where Stagewoven is today</p>
+      <ol className="mt-4 space-y-3">
+        {PROGRESS.map(([t, b, next]) => (
+          <li key={t} className="flex gap-3">
+            <span aria-hidden="true" className={next ? 'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-brass-400' : 'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-brass-400'} />
+            <div>
+              <p className="text-sm font-medium text-ivory-100">{t}{next && <span className="ml-2 rounded-full bg-brass-400/15 px-2 py-0.5 text-[11px] text-brass-300">Next</span>}</p>
+              <p className="text-sm text-ivory-400">{b}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 const SERVICES: [string, string][] = [
   ['Amazon S3', 'Stores script drafts, attachments and exported cue sheets with encryption and versioning.'],
   ['AWS AppSync', 'Live sync of cue sheets between the prompt desk, designers and the production office.'],
@@ -51,7 +86,7 @@ export function Technology() {
     <>
       <PageHero eyebrow="Technology" title="How we use Amazon Web Services" intro="A proposed architecture for moving from this browser demo to a production service: keep every cue anchored to a line, compare drafts deterministically, and use AI only to suggest — never to decide." />
       <Section className="border-t hairline">
-        <SectionHeader eyebrow="Pipeline" title="From a new draft to a clean cue sheet." />
+        <SectionHeader eyebrow="Pipeline" title="From a new draft to a clean cue sheet." intro="A production goes through dozens of drafts, and every cue must stay tied to the right line across all of them — live, for several departments at once. Designing on AWS lets storage, live sync, comparison jobs and model access run as managed services, with each company’s unreleased scripts isolated as they grow from one show to a season of touring productions." />
         <ol className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           {PIPELINE.map((p, i) => (
             <li key={p.step} className="reveal lift spot panel p-5" style={delay(i * 80)}>
